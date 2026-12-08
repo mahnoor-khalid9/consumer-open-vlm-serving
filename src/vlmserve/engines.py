@@ -110,7 +110,8 @@ class PlacedEngine(Engine):
             if id(t) not in keep:
                 t.data = cast(t.data.to(self.device), dtype)
         for i in self.streamed:                              # mechanism: bring in -> compute -> evict
-            text.layers[i] = StreamedLayer(text.layers[i], i, self.device, self.stats, self.config.pinned, dtype)
+            text.layers[i] = StreamedLayer(text.layers[i], i, self.device, self.stats, self.config.pinned, dtype,
+                                          self.config.from_disk)
         if self.config.table_on_cpu:
             text.embed_tokens_per_layer = CpuEmbedding(text.embed_tokens_per_layer, self.device, self.stats, dtype)
         return self._serve_inputs_on(model)

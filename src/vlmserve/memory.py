@@ -12,6 +12,8 @@ StreamedLayer   wraps one decoder layer whose home is CPU RAM. Every time it run
                                (a clean page: it can be dropped and read again later)
                 With pinned=True the home is page-locked memory: the OS may not page it out while the GPU's DMA
                 engine reads it (the I/O interlock), so the copy needs no staging buffer.
+                With from_disk=True the home is the checkpoint file itself (memory-mapped): the OS page cache keeps
+                what fits in RAM and reads the rest from disk again, so the model may be larger than CPU RAM.
 CpuEmbedding    a lookup table kept in CPU RAM: each token needs one row, so only those rows cross PCIe.
 TransferStats   bytes copied and seconds spent copying vs computing; an optional observer sees every layer.
 """
@@ -44,13 +46,15 @@ class StreamedLayer(nn.Module):
     """A decoder layer stored in CPU RAM and copied to the GPU only while it computes."""
 
     def __init__(self, layer: nn.Module, index: int, device: torch.device, stats: TransferStats, pinned: bool = True,
-                 dtype: torch.dtype | None = None):
+                 dtype: torch.dtype | None = None, from_disk: bool = False):
         super().__init__()
         self.layer, self.index, self.device, self.stats = layer, index, device, stats
         self.tensors = list(layer.parameters()) + list(layer.buffers())
-        # converted one layer at a time, so loading never holds a converted copy of the whole model in RAM
-        home = [cast(t.data, dtype) for t in self.tensors]
-        self.home = [h.pin_memory() if pinned else h for h in home]
+        if from_disk:       # the file's own pages, kept as stored; converted on the GPU after each copy
+            self.home, self.gpu_dtype = [t.data for t in self.tensors], dtype
+        else:               # converted one layer at a time, so loading never holds a converted copy of the model
+            home = [cast(t.data, dtype) for t in self.tensors]
+            self.home, self.gpu_dtype = [h.pin_memory() if pinned else h for h in home], None
         self.nbytes = sum(h.numel() * h.element_size() for h in self.home)
         self._point_at(self.home)
 
@@ -60,7 +64,7 @@ class StreamedLayer(nn.Module):
 
     def forward(self, *args, **kwargs):
         start = time.perf_counter()
-        self._point_at([h.to(self.device, non_blocking=True) for h in self.home])     # bring in
+        self._point_at([cast(h.to(self.device, non_blocking=True), self.gpu_dtype) for h in self.home])  # bring in
         torch.cuda.synchronize(self.device)
         copied = time.perf_counter()
         output = self.layer(*args, **kwargs)                                           # compute

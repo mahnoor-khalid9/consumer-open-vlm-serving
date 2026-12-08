@@ -23,6 +23,7 @@ class ServingConfig:
     stream: str = "0"                 # decoder layers streamed from CPU RAM: "21" = the last 21, "0-9,30-41" = these
     table_on_cpu: bool | None = None  # per-layer embedding table (lookup only, 5.6 GB) in CPU RAM; default: 16-bit yes
     pinned: bool = True               # page-locked host memory for streamed layers (DMA straight from RAM)
+    from_disk: bool = False           # streamed layers read from the memory-mapped checkpoint (model > CPU RAM)
     accelerate: bool = False          # baseline: Hugging Face Accelerate CPU offloading of every module
     device: str = "cuda:0"
 
@@ -62,6 +63,8 @@ class ServingConfig:
         if self.quantized and (self.stream not in ("0", "") or self.table_on_cpu or self.accelerate):
             # bitsandbytes keeps its packed weights on the GPU; streaming them is not implemented here
             raise ValueError("4/8-bit weights are served fully on the GPU: use --stream 0 --table gpu")
+        if self.from_disk and (self.quantized or self.accelerate):
+            raise ValueError("--from-disk streams 16-bit layers: use --precision bf16 or fp16 without --accelerate")
         if self.accelerate and self.stream not in ("0", ""):
             raise ValueError("--accelerate offloads every module itself; do not combine it with --stream")
         return self
@@ -72,7 +75,7 @@ class ServingConfig:
         if self.quantized:
             return f"{self.precision}, all layers on the GPU"
         where = "CPU RAM" if self.table_on_cpu else "GPU"
-        memory = "pinned" if self.pinned else "pageable"
+        memory = "from disk via the page cache" if self.from_disk else "pinned" if self.pinned else "pageable"
         return f"{self.precision}, layers streamed: {self.stream} ({memory}), per-layer table in {where}"
 
     def to_dict(self) -> dict:
@@ -88,6 +91,8 @@ class ServingConfig:
         g.add_argument("--stream", help='layers streamed from CPU RAM: "21" (the last 21) or "0-9,30-41"')
         g.add_argument("--table", choices=["cpu", "gpu"], help="where the per-layer embedding table lives")
         g.add_argument("--pageable", action="store_true", help="stream from ordinary (pageable) RAM, not pinned")
+        g.add_argument("--from-disk", action="store_true",
+                       help="stream layers from the checkpoint file through the OS page cache (model larger than RAM)")
         g.add_argument("--accelerate", action="store_true", help="Hugging Face Accelerate offloading baseline")
         g.add_argument("--device", help="CUDA device (default cuda:0)")
 
