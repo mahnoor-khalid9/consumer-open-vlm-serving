@@ -1,5 +1,7 @@
 # Consumer Open VLM Serving
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mahnoor-khalid9/consumer-open-vlm-serving/blob/main/notebooks/colab.ipynb)
+
 Serve Gemma 4 E4B locally and observe how weight placement changes GPU memory,
 token latency, PCIe transfers, and device energy. The dashboard accepts text and
 an optional image, displays generated tokens, and shows decoder layers being
