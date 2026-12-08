@@ -17,7 +17,7 @@ import torch
 from transformers import AutoModelForMultimodalLM, AutoProcessor, BitsAndBytesConfig
 
 from .config import ServingConfig
-from .memory import CpuEmbedding, StreamedLayer, TransferStats
+from .memory import CpuEmbedding, StreamedLayer, TransferStats, cast
 
 GIB = 2 ** 30
 DTYPES = {"bf16": torch.bfloat16, "fp16": torch.float16}
@@ -96,8 +96,10 @@ class PlacedEngine(Engine):
     UNUSED_ON_CPU = ("model.audio_tower", "model.embed_audio")      # a text-and-picture workload never runs these
 
     def _load(self):
-        model = AutoModelForMultimodalLM.from_pretrained(self.config.model, dtype=DTYPES[self.config.precision],
-                                                         device_map="cpu")      # everything in CPU RAM first
+        # dtype="auto" keeps the checkpoint's own format, so the weights stay memory-mapped from the file (almost no
+        # RAM); each part is converted to the serving precision only where it is placed
+        model = AutoModelForMultimodalLM.from_pretrained(self.config.model, dtype="auto", device_map="cpu")
+        dtype = DTYPES[self.config.precision]
         text = model.model.language_model
         self.streamed = self.config.streamed_layers(len(text.layers))
         keep = {id(t) for name in self.UNUSED_ON_CPU if self._has(model, name) for t in self._tensors(model.get_submodule(name))}
@@ -106,11 +108,11 @@ class PlacedEngine(Engine):
             keep |= {id(t) for t in self._tensors(text.embed_tokens_per_layer)}
         for t in self._tensors(model):                       # policy: everything else lives on the GPU
             if id(t) not in keep:
-                t.data = t.data.to(self.device)
+                t.data = cast(t.data.to(self.device), dtype)
         for i in self.streamed:                              # mechanism: bring in -> compute -> evict
-            text.layers[i] = StreamedLayer(text.layers[i], i, self.device, self.stats, self.config.pinned)
+            text.layers[i] = StreamedLayer(text.layers[i], i, self.device, self.stats, self.config.pinned, dtype)
         if self.config.table_on_cpu:
-            text.embed_tokens_per_layer = CpuEmbedding(text.embed_tokens_per_layer, self.device, self.stats)
+            text.embed_tokens_per_layer = CpuEmbedding(text.embed_tokens_per_layer, self.device, self.stats, dtype)
         return self._serve_inputs_on(model)
 
     @staticmethod

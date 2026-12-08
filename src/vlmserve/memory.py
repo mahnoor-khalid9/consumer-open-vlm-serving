@@ -43,12 +43,15 @@ class TransferStats:
 class StreamedLayer(nn.Module):
     """A decoder layer stored in CPU RAM and copied to the GPU only while it computes."""
 
-    def __init__(self, layer: nn.Module, index: int, device: torch.device, stats: TransferStats, pinned: bool = True):
+    def __init__(self, layer: nn.Module, index: int, device: torch.device, stats: TransferStats, pinned: bool = True,
+                 dtype: torch.dtype | None = None):
         super().__init__()
         self.layer, self.index, self.device, self.stats = layer, index, device, stats
         self.tensors = list(layer.parameters()) + list(layer.buffers())
-        self.nbytes = sum(t.numel() * t.element_size() for t in self.tensors)
-        self.home = [t.data.pin_memory() if pinned else t.data.cpu() for t in self.tensors]
+        # converted one layer at a time, so loading never holds a converted copy of the whole model in RAM
+        home = [cast(t.data, dtype) for t in self.tensors]
+        self.home = [h.pin_memory() if pinned else h for h in home]
+        self.nbytes = sum(h.numel() * h.element_size() for h in self.home)
         self._point_at(self.home)
 
     def _point_at(self, storage):
@@ -77,11 +80,16 @@ class StreamedLayer(nn.Module):
 class CpuEmbedding(nn.Module):
     """An embedding table served from CPU RAM: look up on the CPU, send only the needed rows to the GPU."""
 
-    def __init__(self, table: nn.Module, device: torch.device, stats: TransferStats):
+    def __init__(self, table: nn.Module, device: torch.device, stats: TransferStats, dtype: torch.dtype | None = None):
         super().__init__()
-        self.table, self.device, self.stats = table, device, stats
+        self.table, self.device, self.stats, self.dtype = table, device, stats, dtype
 
     def forward(self, token_ids):
-        rows = self.table(token_ids.to("cpu"))
+        rows = cast(self.table(token_ids.to("cpu")), self.dtype)     # the table itself stays as stored on disk
         self.stats.bytes_copied += rows.numel() * rows.element_size()
         return rows.to(self.device)
+
+
+def cast(data: torch.Tensor, dtype: torch.dtype | None) -> torch.Tensor:
+    """Floating-point data in the serving precision; integer buffers keep their type."""
+    return data.to(dtype) if dtype is not None and data.is_floating_point() else data
