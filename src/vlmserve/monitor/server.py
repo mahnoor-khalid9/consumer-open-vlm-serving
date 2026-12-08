@@ -15,6 +15,7 @@ import time
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 PAGE = Path(__file__).with_name("index.html")
 
@@ -25,6 +26,8 @@ class Hub:
     def __init__(self):
         self.lock, self.clients = threading.Lock(), []
         self.fixed, self.samples, self.finished, self.current, self.layer = {}, deque(maxlen=900), deque(maxlen=50), [], None
+        self.changed = threading.Condition(self.lock)
+        self.cursor, self.pending = 0, deque(maxlen=12000)
 
     def __call__(self, event: dict):
         with self.lock:
@@ -41,14 +44,36 @@ class Hub:
                 self.finished.append(event)
             elif kind == "layer":
                 self.layer = event
+            self.cursor += 1
+            self.pending.append((self.cursor, event))
+            self.changed.notify_all()
             for q in self.clients:
                 q.put(event)
+
+    def _history(self):
+        history = [*self.fixed.values(), *self.samples, *self.finished, *self.current] + ([self.layer] if self.layer else [])
+        return sorted(history, key=lambda e: e["t"])
+
+    def poll(self, after=None, timeout=1.0):
+        """Return immediately on an update, using finite responses for buffering proxies.
+
+        A cursor prevents duplicates between requests; a stale cursor gets a fresh
+        snapshot if its updates have already fallen out of the bounded journal.
+        """
+        with self.changed:
+            stale = after is not None and (after > self.cursor or
+                    (self.pending and after < self.pending[0][0] - 1))
+            if after is None or stale:
+                return {"cursor": self.cursor, "events": self._history(), "reset": bool(stale)}
+            self.changed.wait_for(lambda: self.cursor > after, timeout=timeout)
+            entries = [(i, e) for i, e in self.pending if i > after][:4096]
+            return {"cursor": entries[-1][0] if entries else after,
+                    "events": [e for _, e in entries], "reset": False}
 
     def subscribe(self) -> queue.Queue:
         q = queue.Queue()
         with self.lock:
-            history = [*self.fixed.values(), *self.samples, *self.finished, *self.current] + ([self.layer] if self.layer else [])
-            for event in sorted(history, key=lambda e: e["t"]):
+            for event in self._history():
                 q.put(event)
             self.clients.append(q)
         return q
@@ -90,15 +115,30 @@ class MonitorServer:
                 self.send_response(code)
                 self.send_header("Content-Type", kind)
                 self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 self.wfile.write(body)
 
             def do_GET(self):
-                if self.path != "/events":
+                url = urlsplit(self.path)
+                if url.path == "/health":
+                    return self._reply(200, b'{"ready": true}')
+                if url.path == "/updates":
+                    try:
+                        value = parse_qs(url.query).get("after", [None])[0]
+                        after = int(value) if value is not None else None
+                        if after is not None and after < 0:
+                            raise ValueError("negative cursor")
+                    except ValueError:
+                        return self._reply(400, b'{"error": "invalid update cursor"}')
+                    updates = server.hub.poll(after)
+                    return self._reply(200, json.dumps(updates, ensure_ascii=False).encode())
+                if url.path != "/events":
                     return self._reply(200, PAGE.read_bytes(), "text/html; charset=utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
-                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Cache-Control", "no-cache, no-transform")
+                self.send_header("X-Accel-Buffering", "no")
                 self.end_headers()
                 q = server.hub.subscribe()
                 try:

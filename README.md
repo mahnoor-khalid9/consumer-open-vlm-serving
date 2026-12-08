@@ -122,8 +122,19 @@ GitHub Actions runs configuration tests, validates all three recording replays
 through the real HTTP/event-stream interface, and checks the installed package.
 These checks require no GPU and do not establish live inference performance.
 
-The Colab notebook under `notebooks/` is an optional starting point. Available
-GPU and RAM depend on the runtime; it is not part of the CPU test coverage.
+The [Colab notebook](https://colab.research.google.com/github/mahnoor-khalid9/consumer-open-vlm-serving/blob/main/notebooks/colab.ipynb)
+contains separate launch cells for four-bit inference, 21 streamed layers, and
+42 streamed layers, plus a helper that stops the old process before switching.
+Both 16-bit streaming modes need sufficient host RAM to load the whole checkpoint
+before placement; steady-state RAM is not the peak loading requirement.
+
+The model publishes each generated token individually. Local dashboards use
+Server-Sent Events (SSE). In Colab, the iframe selects `/?transport=poll`: each
+update request completes as soon as an event is available, avoiding buffering
+of a continuously open response by a proxy. There is no word/sentence buffer or
+artificial typing delay. Network and browser latency still affect display time.
+Available GPU and RAM depend on the runtime; live Colab inference is not part of
+the CPU test coverage.
 
 ## Source organization
 

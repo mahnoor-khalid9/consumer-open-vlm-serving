@@ -223,7 +223,34 @@ function onMode(e) {
 }
 const H = {sample:onSample, loaded:onLoaded, request:onRequest, prompt_tokens:onPrompt, tok:onTok, request_end:onEnd, layer:onLayer,
            mode:onMode, error: e => { $("err").textContent = e.message; $("send").disabled = false; }};
-new EventSource("events").onmessage = m => { const e = JSON.parse(m.data); if (replay) nowT = Math.max(nowT, e.t); (H[e.e] || (() => {}))(e); };
+function dispatch(e) {
+  if (replay) nowT = Math.max(nowT, e.t);
+  (H[e.e] || (() => {}))(e);
+}
+async function pollUpdates() {
+  let cursor = null;
+  for (;;) {
+    try {
+      // The server replies as soon as an event exists, with no token/word timer.
+      // Finite JSON responses avoid buffering of an open SSE response in Colab.
+      const r = await fetch(cursor === null ? "updates" : `updates?after=${cursor}`, {cache:"no-store"});
+      if (!r.ok) throw new Error(`updates: HTTP ${r.status}`);
+      const batch = await r.json();
+      if (batch.reset) {
+        Object.values(S).forEach(a => a.length = 0); toks = [];
+        $("reqs").replaceChildren(); $("reqempty").hidden = false;
+        $("stream").replaceChildren(); span = null;
+      }
+      batch.events.forEach(dispatch);
+      cursor = batch.cursor;
+    } catch (error) {
+      $("err").textContent = `Monitor connection interrupted; retrying. ${error.message}`;
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+  }
+}
+if (new URLSearchParams(location.search).get("transport") === "poll") pollUpdates();
+else new EventSource("events").onmessage = m => dispatch(JSON.parse(m.data));
 setInterval(() => { if (!replay) nowT = Date.now() / 1000; $("tps").textContent = rate(nowT).toFixed(1); }, 500);
 buildStrip();
 
