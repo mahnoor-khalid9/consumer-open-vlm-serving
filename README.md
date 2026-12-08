@@ -123,11 +123,13 @@ through the real HTTP/event-stream interface, and checks the installed package.
 These checks require no GPU and do not establish live inference performance.
 
 The [Colab notebook](https://colab.research.google.com/github/mahnoor-khalid9/consumer-open-vlm-serving/blob/main/notebooks/colab.ipynb)
-has three steps: setup, choose configuration **1/2/3**, and stop. The choices
-are four-bit inference, 21 streamed layers, and 42 streamed layers. Switching
-terminates the previous process. The demo also releases its model allocations
-after ten idle minutes or normal notebook-kernel exit; an active answer is allowed
-to finish. Closing a browser tab alone does not immediately stop a Colab kernel.
+shows the GPU check, repository clone/install, and Hugging Face login in separate
+cells. A visible list maps **1/2/3** to the full serving commands for four-bit
+inference, 21 streamed layers, and 42 streamed layers. The selected command is
+printed before execution. After the dashboard, an explicit cleanup cell calls
+`server.terminate()` and `server.wait()`, then shows `nvidia-smi` to inspect GPU
+usage. Run cleanup before switching configurations or leaving the notebook;
+closing the browser tab alone does not stop the Colab kernel.
 Both 16-bit streaming modes need sufficient host RAM to load the whole checkpoint
 before placement; steady-state RAM is not the peak loading requirement.
 
