@@ -123,9 +123,10 @@ through the real HTTP/event-stream interface, and checks the installed package.
 These checks require no GPU and do not establish live inference performance.
 
 The [Colab notebook](https://colab.research.google.com/github/mahnoor-khalid9/consumer-open-vlm-serving/blob/main/notebooks/colab.ipynb)
-shows the GPU check, repository clone/install, and Hugging Face login in separate
-cells. A visible list maps **1/2/3** to the full serving commands for four-bit
-inference, 21 streamed layers, and 42 streamed layers. The selected command is
+shows the GPU check and repository clone/install in separate cells (no Hugging
+Face login is needed). A visible list maps **1 to 5** to the full serving commands:
+four-bit, 16-bit all on the GPU, 21 and 42 layers streamed from CPU RAM, and 42
+layers streamed from disk (`--from-disk`). The selected command is
 printed before execution. After the dashboard, an explicit cleanup cell calls
 `server.terminate()` and `server.wait()`, then shows `nvidia-smi` to inspect GPU
 usage. Run cleanup before switching configurations or leaving the notebook;

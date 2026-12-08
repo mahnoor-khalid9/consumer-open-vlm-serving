@@ -69,7 +69,8 @@ class Engine(ABC):
         per_layer = sum(m.nbytes for m in self.text_model.layers if isinstance(m, StreamedLayer))
         return {"layers": self.n_layers, "streamed": self.streamed, "streamed_gb": round(per_layer / 1e9, 2),
                 "gpu_weights_gib": round(torch.cuda.memory_allocated(self.device) / GIB, 2),
-                "load_s": round(self.load_seconds, 1), "config": self.config.describe()}
+                "load_s": round(self.load_seconds, 1), "config": self.config.describe(),
+                "from_disk": self.config.from_disk}
 
     def _serve_inputs_on(self, model):
         """generate() sends inputs to model.device (its first parameter's device): make that the GPU."""

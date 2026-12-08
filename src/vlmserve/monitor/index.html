@@ -96,7 +96,7 @@
       <div class="chart"><div class="title">GPU power, W</div><div class="now" id="n-pow"></div><canvas id="c-pow" height="110"></canvas></div>
     </div>
     <div>
-      <h2 id="striptitle">Decoder layers · <span style="color:#222">■</span> on the GPU · <span style="color:#bbb">■</span> in CPU RAM, copied in when run · <span style="color:#C2410C">■</span> running now</h2>
+      <h2 id="striptitle">Decoder layers · <span style="color:#222">■</span> on the GPU · <span style="color:#bbb">■</span> <span id="homelabel">in CPU RAM, copied in when run</span> · <span style="color:#C2410C">■</span> running now</h2>
       <div id="strip"></div>
       <div id="layerinfo">no layer streamed yet</div>
     </div>
@@ -176,6 +176,7 @@ function onSample(e) {
 function onLoaded(e) {
   layout = e; $("cfg").textContent = e.config + (e.gpu_name ? ` · ${e.gpu_name}` : "");
   $("striptitle").firstChild.textContent = `${e.layers} decoder layers (${e.streamed.length} streamed, ${e.streamed_gb} GB per pass) · `;
+  $("homelabel").textContent = e.from_disk ? "on disk, read into CPU RAM, then copied in when run" : "in CPU RAM, copied in when run";
   const precision = e.config.split(",")[0].trim();
   $("layerinfo").textContent = e.streamed.length ? "Waiting for a streamed layer…" :
     `${({nf4:"4-bit NF4", fp4:"4-bit FP4", int8:"8-bit"})[precision] || precision}: all decoder layers stay on the GPU; no decoder-layer streaming transfers.`;
@@ -210,10 +211,12 @@ function onEnd(e) {
     .forEach(v => { const td = document.createElement("td"); td.textContent = cell(v); tr.appendChild(td); });
   $("reqs").prepend(tr); $("reqempty").hidden = true; $("send").disabled = replay;
 }
+const speed = (mb, ms) => mb && ms ? ` (${(mb / ms).toFixed(2)} GB/s for ${mb.toFixed(0)} MB)` : "";
 function onLayer(e) {
   paintStrip(e.i);
   $("layerinfo").innerHTML = `<div><span>layer</span><b>${e.i}</b> · token ${e.step}</div>` +
-    `<div><span>CPU RAM → GPU copy</span><b>${e.copy_ms} ms</b></div><div><span>compute, then evicted</span><b>${e.compute_ms} ms</b></div>` +
+    (layout && layout.from_disk ? `<div><span>disk → CPU RAM read</span><b>${e.read_ms} ms</b>${speed(e.mb, e.read_ms)}</div>` : "") +
+    `<div><span>CPU RAM → GPU copy</span><b>${e.copy_ms} ms</b>${speed(e.mb, e.copy_ms)}</div><div><span>compute, then evicted</span><b>${e.compute_ms} ms</b></div>` +
     `<div><span>GPU memory allocated</span><b>${gib(e.alloc_mib).toFixed(2)} GiB</b> (resident weights + this layer + KV cache)</div>`;
 }
 function onMode(e) {

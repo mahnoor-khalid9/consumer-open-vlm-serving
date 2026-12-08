@@ -34,11 +34,13 @@ class TransferStats:
 
     def reset(self):
         self.bytes_copied = 0
+        self.read_seconds = 0.0                      # disk (or page cache) -> CPU RAM, --from-disk only
         self.copy_seconds = 0.0
         self.compute_seconds = 0.0
 
     def as_dict(self) -> dict:
-        return {"gb_copied": round(self.bytes_copied / 1e9, 3), "copy_s": round(self.copy_seconds, 3),
+        return {"gb_copied": round(self.bytes_copied / 1e9, 3), "read_s": round(self.read_seconds, 3),
+                "copy_s": round(self.copy_seconds, 3),
                 "compute_s": round(self.compute_seconds, 3)}
 
 
@@ -50,6 +52,7 @@ class StreamedLayer(nn.Module):
         super().__init__()
         self.layer, self.index, self.device, self.stats = layer, index, device, stats
         self.tensors = list(layer.parameters()) + list(layer.buffers())
+        self.from_disk = from_disk
         if from_disk:       # the file's own pages, kept as stored; converted on the GPU after each copy
             self.home, self.gpu_dtype = [t.data for t in self.tensors], dtype
         else:               # converted one layer at a time, so loading never holds a converted copy of the model
@@ -64,7 +67,11 @@ class StreamedLayer(nn.Module):
 
     def forward(self, *args, **kwargs):
         start = time.perf_counter()
-        self._point_at([cast(h.to(self.device, non_blocking=True), self.gpu_dtype) for h in self.home])  # bring in
+        source = self.home
+        if self.from_disk:  # read: disk (or the page cache) -> a page-locked staging copy in CPU RAM
+            source = [torch.empty_like(h, pin_memory=True).copy_(h) for h in self.home]
+        read = time.perf_counter()
+        self._point_at([cast(h.to(self.device, non_blocking=True), self.gpu_dtype) for h in source])  # bring in
         torch.cuda.synchronize(self.device)
         copied = time.perf_counter()
         output = self.layer(*args, **kwargs)                                           # compute
@@ -73,11 +80,12 @@ class StreamedLayer(nn.Module):
         allocated = torch.cuda.memory_allocated(self.device)                           # this layer still on the GPU
         self._point_at(self.home)                                                      # evict
         self.stats.bytes_copied += self.nbytes
-        self.stats.copy_seconds += copied - start
+        self.stats.read_seconds += read - start
+        self.stats.copy_seconds += copied - read
         self.stats.compute_seconds += computed - copied
         if self.stats.observer:
-            self.stats.observer(index=self.index, copy_s=copied - start, compute_s=computed - copied,
-                                allocated=allocated, step=self.stats.step)
+            self.stats.observer(index=self.index, read_s=read - start, copy_s=copied - read, compute_s=computed - copied,
+                                allocated=allocated, step=self.stats.step, nbytes=self.nbytes)
         return output
 
 

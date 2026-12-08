@@ -32,8 +32,8 @@ class ThroughputBenchmark:
         bos = torch.tensor([[tokenizer.bos_token_id]])                      # Gemma expects BOS first
         self.prompt_ids = torch.cat([bos, text_ids], dim=1)[:, :prompt_len].to(engine.device)
         if trace:
-            engine.stats.observer = lambda index, copy_s, compute_s, allocated, step: print(
-                f"  step {step:2d}  layer {index:2d}  CPU -> GPU {1000 * copy_s:6.1f} ms  "
+            engine.stats.observer = lambda index, read_s, copy_s, compute_s, allocated, step, nbytes: print(
+                f"  step {step:2d}  layer {index:2d}  disk -> CPU {1000 * read_s:6.1f} ms  CPU -> GPU {1000 * copy_s:6.1f} ms  "
                 f"compute {1000 * compute_s:6.1f} ms  -> evict   GPU {allocated / GIB:5.2f} GiB")
 
     @torch.inference_mode()

@@ -47,9 +47,10 @@ class Service:
         self.lock, self.requests = threading.Lock(), 0
         engine.stats.observer = self._on_layer
 
-    def _on_layer(self, index, copy_s, compute_s, allocated, step):
-        self.bus.publish("layer", i=index, copy_ms=round(1000 * copy_s, 2), compute_ms=round(1000 * compute_s, 2),
-                         alloc_mib=round(allocated / MIB), step=step)
+    def _on_layer(self, index, read_s, copy_s, compute_s, allocated, step, nbytes):
+        self.bus.publish("layer", i=index, read_ms=round(1000 * read_s, 2), copy_ms=round(1000 * copy_s, 2),
+                         compute_ms=round(1000 * compute_s, 2), alloc_mib=round(allocated / MIB), step=step,
+                         mb=round(nbytes / 1e6, 1))
 
     def answer(self, prompt: str, image=None, max_new_tokens: int | None = None, thinking: bool = False) -> dict:
         with self.lock:
