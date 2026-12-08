@@ -1,0 +1,222 @@
+{"t": 1796712957.688, "e": "sample", "gpu_used_mib": 1610, "gpu_total_mib": 12282, "proc_gpu_mib": null, "rss_mib": 717, "util_pct": 0, "pcie_rx_gb_s": 0.0, "power_w": 13.9, "energy_j": 2654977.4, "temp_c": 78, "sm_mhz": 210}
+{"t": 1796712959.27, "e": "sample", "gpu_used_mib": 1610, "gpu_total_mib": 12282, "proc_gpu_mib": null, "rss_mib": 1133, "util_pct": 0, "pcie_rx_gb_s": 0.02, "power_w": 13.8, "energy_j": 2655043.5, "temp_c": 78, "sm_mhz": 210}
+{"t": 1796712959.757, "e": "sample", "gpu_used_mib": 1613, "gpu_total_mib": 12282, "proc_gpu_mib": null, "rss_mib": 1035, "util_pct": 0, "pcie_rx_gb_s": 0.0, "power_w": 13.8, "energy_j": 2655058.4, "temp_c": 78, "sm_mhz": 210}
+{"t": 1796712960.767, "e": "sample", "gpu_used_mib": 1628, "gpu_total_mib": 12282, "proc_gpu_mib": 10, "rss_mib": 1160, "util_pct": 0, "pcie_rx_gb_s": 0.03, "power_w": 13.9, "energy_j": 2655100.9, "temp_c": 78, "sm_mhz": 210}
+{"t": 1796712961.758, "e": "sample", "gpu_used_mib": 10704, "gpu_total_mib": 12282, "proc_gpu_mib": 9090, "rss_mib": 4368, "util_pct": 46, "pcie_rx_gb_s": 7.87, "power_w": 21.6, "energy_j": 2655135.6, "temp_c": 78, "sm_mhz": 1440}
+{"t": 1796712962.759, "e": "sample", "gpu_used_mib": 10722, "gpu_total_mib": 12282, "proc_gpu_mib": 9110, "rss_mib": 9882, "util_pct": 97, "pcie_rx_gb_s": 6.01, "power_w": 40.5, "energy_j": 2655184.7, "temp_c": 81, "sm_mhz": 2415}
+{"t": 1796712963.759, "e": "sample", "gpu_used_mib": 10780, "gpu_total_mib": 12282, "proc_gpu_mib": 9166, "rss_mib": 14232, "util_pct": 44, "pcie_rx_gb_s": 5.7, "power_w": 45.7, "energy_j": 2655234.7, "temp_c": 81, "sm_mhz": 2415}
+{"t": 1796712964.977, "e": "sample", "gpu_used_mib": 10922, "gpu_total_mib": 12282, "proc_gpu_mib": 9304, "rss_mib": 1237, "util_pct": 0, "pcie_rx_gb_s": 0.0, "power_w": 51.3, "energy_j": 2655299.6, "temp_c": 82, "sm_mhz": 2415}
+{"t": 1796712965.026, "e": "loaded", "gpu_name": "NVIDIA RTX 4000 Ada Generation Laptop GPU", "layers": 42, "streamed": [], "streamed_gb": 0.0, "gpu_weights_gib": 8.87, "load_s": 7.4, "config": "nf4, all layers on the GPU"}
+{"t": 1796712965.026, "e": "request", "id": 1, "prompt": "Explain in three sentences how an operating system uses virtual memory.", "image": false, "thinking": false}
+{"t": 1796712965.324, "e": "prompt_tokens", "n": 21}
+{"t": 1796712965.745, "e": "tok", "text": "Virtual", "n": 1}
+{"t": 1796712965.834, "e": "tok", "text": " memory", "n": 2}
+{"t": 1796712965.904, "e": "tok", "text": " allows", "n": 3}
+{"t": 1796712965.973, "e": "tok", "text": " the", "n": 4}
+{"t": 1796712965.977, "e": "sample", "gpu_used_mib": 10964, "gpu_total_mib": 12282, "proc_gpu_mib": 9346, "rss_mib": 1776, "util_pct": 27, "pcie_rx_gb_s": 0.08, "power_w": 41.7, "energy_j": 2655352.9, "temp_c": 80, "sm_mhz": 1440}
+{"t": 1796712966.042, "e": "tok", "text": " operating", "n": 5}
+{"t": 1796712966.111, "e": "tok", "text": " system", "n": 6}
+{"t": 1796712966.184, "e": "tok", "text": " to", "n": 7}
+{"t": 1796712966.257, "e": "tok", "text": " provide", "n": 8}
+{"t": 1796712966.327, "e": "tok", "text": " each", "n": 9}
+{"t": 1796712966.398, "e": "tok", "text": " process", "n": 10}
+{"t": 1796712966.467, "e": "tok", "text": " with", "n": 11}
+{"t": 1796712966.537, "e": "tok", "text": " the", "n": 12}
+{"t": 1796712966.608, "e": "tok", "text": " illusion", "n": 13}
+{"t": 1796712966.678, "e": "tok", "text": " of", "n": 14}
+{"t": 1796712966.748, "e": "tok", "text": " having", "n": 15}
+{"t": 1796712966.818, "e": "tok", "text": " a", "n": 16}
+{"t": 1796712966.888, "e": "tok", "text": " large", "n": 17}
+{"t": 1796712966.958, "e": "tok", "text": ",", "n": 18}
+{"t": 1796712966.977, "e": "sample", "gpu_used_mib": 10964, "gpu_total_mib": 12282, "proc_gpu_mib": 9346, "rss_mib": 1776, "util_pct": 35, "pcie_rx_gb_s": 0.07, "power_w": 39.0, "energy_j": 2655395.7, "temp_c": 81, "sm_mhz": 1440}
+{"t": 1796712967.028, "e": "tok", "text": " contiguous", "n": 19}
+{"t": 1796712967.097, "e": "tok", "text": " address", "n": 20}
+{"t": 1796712967.167, "e": "tok", "text": " space", "n": 21}
+{"t": 1796712967.235, "e": "tok", "text": ",", "n": 22}
+{"t": 1796712967.301, "e": "tok", "text": " even", "n": 23}
+{"t": 1796712967.367, "e": "tok", "text": " if", "n": 24}
+{"t": 1796712967.435, "e": "tok", "text": " physical", "n": 25}
+{"t": 1796712967.506, "e": "tok", "text": " RAM", "n": 26}
+{"t": 1796712967.576, "e": "tok", "text": " is", "n": 27}
+{"t": 1796712967.647, "e": "tok", "text": " limited", "n": 28}
+{"t": 1796712967.718, "e": "tok", "text": ".", "n": 29}
+{"t": 1796712967.788, "e": "tok", "text": " The", "n": 30}
+{"t": 1796712967.858, "e": "tok", "text": " OS", "n": 31}
+{"t": 1796712967.929, "e": "tok", "text": " and", "n": 32}
+{"t": 1796712967.977, "e": "sample", "gpu_used_mib": 10970, "gpu_total_mib": 12282, "proc_gpu_mib": 9348, "rss_mib": 1776, "util_pct": 37, "pcie_rx_gb_s": 0.09, "power_w": 44.7, "energy_j": 2655444.5, "temp_c": 81, "sm_mhz": 1440}
+{"t": 1796712968.0, "e": "tok", "text": " hardware", "n": 33}
+{"t": 1796712968.07, "e": "tok", "text": " work", "n": 34}
+{"t": 1796712968.146, "e": "tok", "text": " together", "n": 35}
+{"t": 1796712968.218, "e": "tok", "text": " to", "n": 36}
+{"t": 1796712968.292, "e": "tok", "text": " map", "n": 37}
+{"t": 1796712968.364, "e": "tok", "text": " these", "n": 38}
+{"t": 1796712968.437, "e": "tok", "text": " virtual", "n": 39}
+{"t": 1796712968.511, "e": "tok", "text": " addresses", "n": 40}
+{"t": 1796712968.586, "e": "tok", "text": " used", "n": 41}
+{"t": 1796712968.667, "e": "tok", "text": " by", "n": 42}
+{"t": 1796712968.74, "e": "tok", "text": " programs", "n": 43}
+{"t": 1796712968.812, "e": "tok", "text": " onto", "n": 44}
+{"t": 1796712968.895, "e": "tok", "text": " the", "n": 45}
+{"t": 1796712968.971, "e": "tok", "text": " actual", "n": 46}
+{"t": 1796712968.976, "e": "sample", "gpu_used_mib": 10970, "gpu_total_mib": 12282, "proc_gpu_mib": 9348, "rss_mib": 1781, "util_pct": 34, "pcie_rx_gb_s": 0.07, "power_w": 46.3, "energy_j": 2655493.8, "temp_c": 81, "sm_mhz": 1440}
+{"t": 1796712969.048, "e": "tok", "text": " physical", "n": 47}
+{"t": 1796712969.124, "e": "tok", "text": " addresses", "n": 48}
+{"t": 1796712969.199, "e": "tok", "text": " in", "n": 49}
+{"t": 1796712969.278, "e": "tok", "text": " RAM", "n": 50}
+{"t": 1796712969.358, "e": "tok", "text": " or", "n": 51}
+{"t": 1796712969.438, "e": "tok", "text": " onto", "n": 52}
+{"t": 1796712969.517, "e": "tok", "text": " secondary", "n": 53}
+{"t": 1796712969.596, "e": "tok", "text": " storage", "n": 54}
+{"t": 1796712969.674, "e": "tok", "text": " (", "n": 55}
+{"t": 1796712969.753, "e": "tok", "text": "like", "n": 56}
+{"t": 1796712969.833, "e": "tok", "text": " a", "n": 57}
+{"t": 1796712969.912, "e": "tok", "text": " hard", "n": 58}
+{"t": 1796712969.976, "e": "sample", "gpu_used_mib": 10968, "gpu_total_mib": 12282, "proc_gpu_mib": 9350, "rss_mib": 1781, "util_pct": 33, "pcie_rx_gb_s": 0.08, "power_w": 45.5, "energy_j": 2655542.3, "temp_c": 80, "sm_mhz": 1440}
+{"t": 1796712969.994, "e": "tok", "text": " drive", "n": 59}
+{"t": 1796712970.073, "e": "tok", "text": ")", "n": 60}
+{"t": 1796712970.151, "e": "tok", "text": " via", "n": 61}
+{"t": 1796712970.233, "e": "tok", "text": " paging", "n": 62}
+{"t": 1796712970.313, "e": "tok", "text": ".", "n": 63}
+{"t": 1796712970.392, "e": "tok", "text": " This", "n": 64}
+{"t": 1796712970.472, "e": "tok", "text": " mechanism", "n": 65}
+{"t": 1796712970.551, "e": "tok", "text": " enables", "n": 66}
+{"t": 1796712970.628, "e": "tok", "text": " multitasking", "n": 67}
+{"t": 1796712970.703, "e": "tok", "text": " by", "n": 68}
+{"t": 1796712970.777, "e": "tok", "text": " allowing", "n": 69}
+{"t": 1796712970.851, "e": "tok", "text": " processes", "n": 70}
+{"t": 1796712970.927, "e": "tok", "text": " to", "n": 71}
+{"t": 1796712970.976, "e": "sample", "gpu_used_mib": 10968, "gpu_total_mib": 12282, "proc_gpu_mib": 9350, "rss_mib": 1782, "util_pct": 36, "pcie_rx_gb_s": 0.09, "power_w": 45.4, "energy_j": 2655590.9, "temp_c": 80, "sm_mhz": 1440}
+{"t": 1796712971.001, "e": "tok", "text": " run", "n": 72}
+{"t": 1796712971.073, "e": "tok", "text": " even", "n": 73}
+{"t": 1796712971.144, "e": "tok", "text": " if", "n": 74}
+{"t": 1796712971.215, "e": "tok", "text": " they", "n": 75}
+{"t": 1796712971.287, "e": "tok", "text": " are", "n": 76}
+{"t": 1796712971.358, "e": "tok", "text": " larger", "n": 77}
+{"t": 1796712971.429, "e": "tok", "text": " than", "n": 78}
+{"t": 1796712971.501, "e": "tok", "text": " the", "n": 79}
+{"t": 1796712971.573, "e": "tok", "text": " available", "n": 80}
+{"t": 1796712971.645, "e": "tok", "text": " physical", "n": 81}
+{"t": 1796712971.717, "e": "tok", "text": " memory", "n": 82}
+{"t": 1796712971.79, "e": "tok", "text": ",", "n": 83}
+{"t": 1796712971.864, "e": "tok", "text": " swapping", "n": 84}
+{"t": 1796712971.94, "e": "tok", "text": " inactive", "n": 85}
+{"t": 1796712971.975, "e": "sample", "gpu_used_mib": 10970, "gpu_total_mib": 12282, "proc_gpu_mib": 9352, "rss_mib": 1782, "util_pct": 36, "pcie_rx_gb_s": 0.09, "power_w": 46.5, "energy_j": 2655640.5, "temp_c": 81, "sm_mhz": 1440}
+{"t": 1796712972.016, "e": "tok", "text": " parts", "n": 86}
+{"t": 1796712972.092, "e": "tok", "text": " to", "n": 87}
+{"t": 1796712972.167, "e": "tok", "text": " disk", "n": 88}
+{"t": 1796712972.243, "e": "tok", "text": " as", "n": 89}
+{"t": 1796712972.32, "e": "tok", "text": " needed", "n": 90}
+{"t": 1796712972.401, "e": "tok", "text": ".", "n": 91}
+{"t": 1796712972.483, "e": "tok", "text": "<turn|>", "n": 92}
+{"t": 1796712972.495, "e": "request_end", "id": 1, "prompt_tokens": 21, "tokens": 92, "seconds": 7.465, "ttft_s": 0.716, "decode_tok_s": 13.505, "peak_gib": 8.88, "energy_j": 359.0, "j_per_token": 3.9, "gb_copied": 0.0, "copy_s": 0.0, "compute_s": 0.0, "text": "Virtual memory allows the operating system to provide each process with the illusion of having a large, contiguous address space, even if physical RAM is limited. The OS and hardware work together to map these virtual addresses used by programs onto the actual physical addresses in RAM or onto secondary storage (like a hard drive) via paging. This mechanism enables multitasking by allowing processes to run even if they are larger than the available physical memory, swapping inactive parts to disk as needed."}
+{"t": 1796712972.495, "e": "request", "id": 2, "prompt": "What is the difference between a process and a thread? Answer briefly.", "image": false, "thinking": false}
+{"t": 1796712972.508, "e": "prompt_tokens", "n": 23}
+{"t": 1796712972.593, "e": "tok", "text": "**", "n": 1}
+{"t": 1796712972.673, "e": "tok", "text": "Process", "n": 2}
+{"t": 1796712972.752, "e": "tok", "text": ":**", "n": 3}
+{"t": 1796712972.831, "e": "tok", "text": " An", "n": 4}
+{"t": 1796712972.91, "e": "tok", "text": " independent", "n": 5}
+{"t": 1796712972.976, "e": "sample", "gpu_used_mib": 10976, "gpu_total_mib": 12282, "proc_gpu_mib": 9352, "rss_mib": 1782, "util_pct": 32, "pcie_rx_gb_s": 0.08, "power_w": 45.8, "energy_j": 2655693.4, "temp_c": 81, "sm_mhz": 1485}
+{"t": 1796712972.989, "e": "tok", "text": " execution", "n": 6}
+{"t": 1796712973.064, "e": "tok", "text": " environment", "n": 7}
+{"t": 1796712973.138, "e": "tok", "text": " with", "n": 8}
+{"t": 1796712973.213, "e": "tok", "text": " its", "n": 9}
+{"t": 1796712973.287, "e": "tok", "text": " own", "n": 10}
+{"t": 1796712973.362, "e": "tok", "text": " dedicated", "n": 11}
+{"t": 1796712973.436, "e": "tok", "text": " memory", "n": 12}
+{"t": 1796712973.511, "e": "tok", "text": " space", "n": 13}
+{"t": 1796712973.585, "e": "tok", "text": ".", "n": 14}
+{"t": 1796712973.66, "e": "tok", "text": " Processes", "n": 15}
+{"t": 1796712973.736, "e": "tok", "text": " are", "n": 16}
+{"t": 1796712973.815, "e": "tok", "text": " heavyweight", "n": 17}
+{"t": 1796712973.892, "e": "tok", "text": " and", "n": 18}
+{"t": 1796712973.967, "e": "tok", "text": " require", "n": 19}
+{"t": 1796712973.975, "e": "sample", "gpu_used_mib": 10975, "gpu_total_mib": 12282, "proc_gpu_mib": 9352, "rss_mib": 1782, "util_pct": 32, "pcie_rx_gb_s": 0.06, "power_w": 46.0, "energy_j": 2655742.9, "temp_c": 81, "sm_mhz": 1485}
+{"t": 1796712974.044, "e": "tok", "text": " more", "n": 20}
+{"t": 1796712974.118, "e": "tok", "text": " overhead", "n": 21}
+{"t": 1796712974.192, "e": "tok", "text": " to", "n": 22}
+{"t": 1796712974.269, "e": "tok", "text": " create", "n": 23}
+{"t": 1796712974.344, "e": "tok", "text": " and", "n": 24}
+{"t": 1796712974.418, "e": "tok", "text": " switch", "n": 25}
+{"t": 1796712974.495, "e": "tok", "text": " between", "n": 26}
+{"t": 1796712974.572, "e": "tok", "text": ".", "n": 27}
+{"t": 1796712974.646, "e": "tok", "text": "\n\n", "n": 28}
+{"t": 1796712974.721, "e": "tok", "text": "**", "n": 29}
+{"t": 1796712974.796, "e": "tok", "text": "Thread", "n": 30}
+{"t": 1796712974.871, "e": "tok", "text": ":**", "n": 31}
+{"t": 1796712974.945, "e": "tok", "text": " A", "n": 32}
+{"t": 1796712974.976, "e": "sample", "gpu_used_mib": 10975, "gpu_total_mib": 12282, "proc_gpu_mib": 9352, "rss_mib": 1782, "util_pct": 35, "pcie_rx_gb_s": 0.09, "power_w": 46.1, "energy_j": 2655792.4, "temp_c": 81, "sm_mhz": 1440}
+{"t": 1796712975.021, "e": "tok", "text": " lightweight", "n": 33}
+{"t": 1796712975.095, "e": "tok", "text": " unit", "n": 34}
+{"t": 1796712975.169, "e": "tok", "text": " of", "n": 35}
+{"t": 1796712975.244, "e": "tok", "text": " execution", "n": 36}
+{"t": 1796712975.318, "e": "tok", "text": " *", "n": 37}
+{"t": 1796712975.392, "e": "tok", "text": "within", "n": 38}
+{"t": 1796712975.47, "e": "tok", "text": "*", "n": 39}
+{"t": 1796712975.546, "e": "tok", "text": " a", "n": 40}
+{"t": 1796712975.625, "e": "tok", "text": " process", "n": 41}
+{"t": 1796712975.705, "e": "tok", "text": ".", "n": 42}
+{"t": 1796712975.782, "e": "tok", "text": " Threads", "n": 43}
+{"t": 1796712975.859, "e": "tok", "text": " share", "n": 44}
+{"t": 1796712975.94, "e": "tok", "text": " the", "n": 45}
+{"t": 1796712975.976, "e": "sample", "gpu_used_mib": 10976, "gpu_total_mib": 12282, "proc_gpu_mib": 9352, "rss_mib": 1782, "util_pct": 35, "pcie_rx_gb_s": 0.09, "power_w": 45.9, "energy_j": 2655841.7, "temp_c": 80, "sm_mhz": 1440}
+{"t": 1796712976.021, "e": "tok", "text": " process", "n": 46}
+{"t": 1796712976.098, "e": "tok", "text": "'", "n": 47}
+{"t": 1796712976.174, "e": "tok", "text": "s", "n": 48}
+{"t": 1796712976.25, "e": "tok", "text": " memory", "n": 49}
+{"t": 1796712976.33, "e": "tok", "text": " space", "n": 50}
+{"t": 1796712976.409, "e": "tok", "text": " and", "n": 51}
+{"t": 1796712976.488, "e": "tok", "text": " resources", "n": 52}
+{"t": 1796712976.567, "e": "tok", "text": ",", "n": 53}
+{"t": 1796712976.647, "e": "tok", "text": " making", "n": 54}
+{"t": 1796712976.726, "e": "tok", "text": " them", "n": 55}
+{"t": 1796712976.805, "e": "tok", "text": " faster", "n": 56}
+{"t": 1796712976.883, "e": "tok", "text": " to", "n": 57}
+{"t": 1796712976.964, "e": "tok", "text": " create", "n": 58}
+{"t": 1796712976.976, "e": "sample", "gpu_used_mib": 10976, "gpu_total_mib": 12282, "proc_gpu_mib": 9352, "rss_mib": 1782, "util_pct": 32, "pcie_rx_gb_s": 0.06, "power_w": 45.4, "energy_j": 2655891.0, "temp_c": 81, "sm_mhz": 1440}
+{"t": 1796712977.045, "e": "tok", "text": " and", "n": 59}
+{"t": 1796712977.124, "e": "tok", "text": " switch", "n": 60}
+{"t": 1796712977.203, "e": "tok", "text": " between", "n": 61}
+{"t": 1796712977.282, "e": "tok", "text": ",", "n": 62}
+{"t": 1796712977.36, "e": "tok", "text": " but", "n": 63}
+{"t": 1796712977.439, "e": "tok", "text": " they", "n": 64}
+{"t": 1796712977.521, "e": "tok", "text": " must", "n": 65}
+{"t": 1796712977.597, "e": "tok", "text": " be", "n": 66}
+{"t": 1796712977.677, "e": "tok", "text": " managed", "n": 67}
+{"t": 1796712977.754, "e": "tok", "text": " carefully", "n": 68}
+{"t": 1796712977.834, "e": "tok", "text": " to", "n": 69}
+{"t": 1796712977.915, "e": "tok", "text": " avoid", "n": 70}
+{"t": 1796712977.976, "e": "sample", "gpu_used_mib": 10968, "gpu_total_mib": 12282, "proc_gpu_mib": 9352, "rss_mib": 1782, "util_pct": 33, "pcie_rx_gb_s": 0.08, "power_w": 45.4, "energy_j": 2655940.5, "temp_c": 80, "sm_mhz": 1440}
+{"t": 1796712977.996, "e": "tok", "text": " race", "n": 71}
+{"t": 1796712978.073, "e": "tok", "text": " conditions", "n": 72}
+{"t": 1796712978.153, "e": "tok", "text": ".", "n": 73}
+{"t": 1796712978.228, "e": "tok", "text": "\n\n", "n": 74}
+{"t": 1796712978.305, "e": "tok", "text": "**", "n": 75}
+{"t": 1796712978.384, "e": "tok", "text": "In", "n": 76}
+{"t": 1796712978.463, "e": "tok", "text": " short", "n": 77}
+{"t": 1796712978.544, "e": "tok", "text": ":**", "n": 78}
+{"t": 1796712978.623, "e": "tok", "text": " A", "n": 79}
+{"t": 1796712978.705, "e": "tok", "text": " process", "n": 80}
+{"t": 1796712978.786, "e": "tok", "text": " is", "n": 81}
+{"t": 1796712978.866, "e": "tok", "text": " a", "n": 82}
+{"t": 1796712978.945, "e": "tok", "text": " separate", "n": 83}
+{"t": 1796712978.977, "e": "sample", "gpu_used_mib": 10968, "gpu_total_mib": 12282, "proc_gpu_mib": 9352, "rss_mib": 1782, "util_pct": 34, "pcie_rx_gb_s": 0.07, "power_w": 45.5, "energy_j": 2655990.3, "temp_c": 80, "sm_mhz": 1440}
+{"t": 1796712979.037, "e": "tok", "text": " program", "n": 84}
+{"t": 1796712979.118, "e": "tok", "text": " instance", "n": 85}
+{"t": 1796712979.2, "e": "tok", "text": ";", "n": 86}
+{"t": 1796712979.282, "e": "tok", "text": " threads", "n": 87}
+{"t": 1796712979.368, "e": "tok", "text": " are", "n": 88}
+{"t": 1796712979.45, "e": "tok", "text": " concurrent", "n": 89}
+{"t": 1796712979.527, "e": "tok", "text": " paths", "n": 90}
+{"t": 1796712979.605, "e": "tok", "text": " of", "n": 91}
+{"t": 1796712979.688, "e": "tok", "text": " execution", "n": 92}
+{"t": 1796712979.766, "e": "tok", "text": " *", "n": 93}
+{"t": 1796712979.842, "e": "tok", "text": "inside", "n": 94}
+{"t": 1796712979.918, "e": "tok", "text": "*", "n": 95}
+{"t": 1796712979.976, "e": "sample", "gpu_used_mib": 10968, "gpu_total_mib": 12282, "proc_gpu_mib": 9352, "rss_mib": 1782, "util_pct": 34, "pcie_rx_gb_s": 0.08, "power_w": 45.2, "energy_j": 2656040.1, "temp_c": 80, "sm_mhz": 1440}
+{"t": 1796712979.996, "e": "tok", "text": " a", "n": 96}
+{"t": 1796712980.003, "e": "request_end", "id": 2, "prompt_tokens": 23, "tokens": 96, "seconds": 7.504, "ttft_s": 0.095, "decode_tok_s": 12.834, "peak_gib": 8.89, "energy_j": 375.5, "j_per_token": 3.91, "gb_copied": 0.0, "copy_s": 0.0, "compute_s": 0.0, "text": "**Process:** An independent execution environment with its own dedicated memory space. Processes are heavyweight and require more overhead to create and switch between.\n\n**Thread:** A lightweight unit of execution *within* a process. Threads share the process's memory space and resources, making them faster to create and switch between, but they must be managed carefully to avoid race conditions.\n\n**In short:** A process is a separate program instance; threads are concurrent paths of execution *inside* a"}
+{"t": 1796712980.975, "e": "sample", "gpu_used_mib": 10976, "gpu_total_mib": 12282, "proc_gpu_mib": 9352, "rss_mib": 1782, "util_pct": 0, "pcie_rx_gb_s": 0.0, "power_w": 35.3, "energy_j": 2656081.4, "temp_c": 79, "sm_mhz": 1440}
+{"t": 1796712981.976, "e": "sample", "gpu_used_mib": 10975, "gpu_total_mib": 12282, "proc_gpu_mib": 9352, "rss_mib": 1782, "util_pct": 0, "pcie_rx_gb_s": 0.0, "power_w": 26.0, "energy_j": 2656112.1, "temp_c": 78, "sm_mhz": 1440}
+{"t": 1796712982.976, "e": "sample", "gpu_used_mib": 10975, "gpu_total_mib": 12282, "proc_gpu_mib": 9352, "rss_mib": 1782, "util_pct": 0, "pcie_rx_gb_s": 0.0, "power_w": 24.5, "energy_j": 2656142.1, "temp_c": 78, "sm_mhz": 1440}
+{"t": 1796712983.977, "e": "sample", "gpu_used_mib": 10976, "gpu_total_mib": 12282, "proc_gpu_mib": 9352, "rss_mib": 1782, "util_pct": 0, "pcie_rx_gb_s": 0.0, "power_w": 24.5, "energy_j": 2656172.4, "temp_c": 78, "sm_mhz": 1440}

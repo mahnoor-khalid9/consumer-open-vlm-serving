@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLM serving monitor</title>
+<style>
+  :root { --ink:#111; --muted:#666; --line:#e3e3e3; --accent:#C2410C; }
+  * { box-sizing:border-box; margin:0; }
+  body { color:var(--ink); background:#fff; font:15px/1.4 "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+         height:100vh; display:grid; grid-template-rows:auto 1fr; overflow:hidden; }
+  header { display:flex; gap:26px; align-items:baseline; padding:12px 22px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:17px; font-weight:600; }
+  .k { color:var(--muted); font-size:13px; } .v { font-weight:600; font-variant-numeric:tabular-nums; }
+  #mode { margin-left:auto; font-size:13px; color:var(--accent); font-weight:600; letter-spacing:1px; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:18px; padding:14px 22px; min-height:0; }
+  .col { display:flex; flex-direction:column; gap:12px; min-height:0; }
+  h2 { font-size:12px; font-weight:600; letter-spacing:1.2px; color:var(--muted); text-transform:uppercase; margin-bottom:6px; }
+  form { display:grid; grid-template-columns:1fr auto; gap:8px; }
+  textarea { grid-column:1 / 3; height:70px; font:inherit; padding:8px 10px; border:1px solid #ccc; border-radius:6px; resize:vertical; }
+  .opts { display:flex; gap:14px; align-items:center; font-size:13px; color:var(--muted); }
+  .opts input[type=number] { width:70px; font:inherit; }
+  button { font:inherit; font-weight:600; padding:6px 18px; border:0; border-radius:6px; background:var(--ink); color:#fff; cursor:pointer; }
+  button:disabled { background:#aaa; cursor:default; }
+  #callinfo { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  #callinfo b { color:var(--ink); }
+  #stream { flex:1; overflow-y:auto; border:1px solid var(--line); border-radius:6px; padding:12px 14px; min-height:120px;
+            font:14px/1.5 "JetBrains Mono",Menlo,monospace; white-space:pre-wrap; word-break:break-word; }
+  #stream .think { color:#8a8a8a; } #stream .ans { color:var(--ink); }
+  #err { color:#b91c1c; font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+  th { text-align:right; color:var(--muted); font-weight:600; padding:3px 6px; border-bottom:1px solid var(--line); }
+  td { text-align:right; padding:3px 6px; border-bottom:1px solid #f2f2f2; } th:first-child, td:first-child { text-align:left; }
+  #reqwrap { max-height:180px; overflow-y:auto; }
+  .charts { display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; }
+  .chart { position:relative; } .chart.wide { grid-column:1 / 3; }
+  .chart .title { font-size:12px; font-weight:600; letter-spacing:1px; color:var(--muted); text-transform:uppercase; }
+  .chart .now { position:absolute; right:0; top:0; font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; }
+  canvas { width:100%; display:block; }
+  #strip { display:grid; gap:2px; margin-top:4px; }
+  #strip div { height:24px; border-radius:2px; background:#ddd; }
+  #strip div.res { background:#222; } #strip div.cur { background:var(--accent); }
+  #layerinfo { font-size:13px; color:var(--muted); margin-top:6px; font-variant-numeric:tabular-nums; }
+  #layerinfo b { color:var(--ink); } #layerinfo span { display:inline-block; min-width:170px; }
+  .legend { font-size:12px; color:var(--muted); } .legend i { display:inline-block; width:14px; height:3px; vertical-align:3px; margin:0 4px 0 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>VLM serving monitor</h1>
+  <span><span class="k">configuration </span><span class="v" id="cfg">loading…</span></span>
+  <span><span class="k">GPU </span><span class="v" id="gpu">–</span></span>
+  <span><span class="k">tokens/s </span><span class="v" id="tps">–</span></span>
+  <span><span class="k">power </span><span class="v" id="pow">–</span></span>
+  <span id="mode">LIVE</span>
+</header>
+<main>
+  <section class="col">
+    <form id="ask">
+      <textarea id="prompt" placeholder="Ask the model something, optionally about a picture…"></textarea>
+      <div class="opts">
+        <label>picture <input type="file" id="image" accept="image/*"></label>
+        <label>max tokens <input type="number" id="maxtok" value="128" min="1" max="4096"></label>
+        <label><input type="checkbox" id="thinking"> thinking</label>
+      </div>
+      <button id="send">Send</button>
+    </form>
+    <div id="err"></div>
+    <div id="callinfo">no request yet</div>
+    <div id="stream"></div>
+    <div>
+      <h2>Finished requests</h2>
+      <div id="reqwrap"><table>
+        <thead><tr><th>#</th><th>prompt tok</th><th>tokens</th><th>first token s</th><th>tok/s</th><th>total s</th><th>GB copied</th><th>energy J</th><th>J/token</th></tr></thead>
+        <tbody id="reqs"></tbody></table></div>
+    </div>
+  </section>
+  <section class="col">
+    <div class="charts">
+      <div class="chart wide"><div class="title">GPU memory, GiB</div><div class="now" id="n-gpu"></div><canvas id="c-gpu" height="170"></canvas>
+        <div class="legend"><i style="background:#C2410C"></i>this server<i style="background:#111"></i>whole GPU<i style="background:#111;height:1px;border-top:1px dashed #111"></i>capacity</div></div>
+      <div class="chart"><div class="title">CPU RAM of this server, GiB</div><div class="now" id="n-ram"></div><canvas id="c-ram" height="110"></canvas></div>
+      <div class="chart"><div class="title">PCIe CPU → GPU, GB/s</div><div class="now" id="n-pcie"></div><canvas id="c-pcie" height="110"></canvas></div>
+      <div class="chart"><div class="title">Tokens per second</div><div class="now" id="n-tps"></div><canvas id="c-tps" height="110"></canvas></div>
+      <div class="chart"><div class="title">GPU power, W</div><div class="now" id="n-pow"></div><canvas id="c-pow" height="110"></canvas></div>
+    </div>
+    <div>
+      <h2 id="striptitle">Decoder layers · <span style="color:#222">■</span> on the GPU · <span style="color:#bbb">■</span> in CPU RAM, copied in when run · <span style="color:#C2410C">■</span> running now</h2>
+      <div id="strip"></div>
+      <div id="layerinfo">no layer streamed yet</div>
+    </div>
+  </section>
+</main>
+<script>
+const WINDOW = 300;                                   // seconds shown in the time charts
+const S = { me:[], all:[], ram:[], pcie:[], tps:[], pow:[] };
+let nowT = Date.now() / 1000, replay = false, total = null, layout = null, toks = [];
+let think = false, inChannel = false, span = null, info = "";
+const $ = id => document.getElementById(id), gib = m => m / 1024;
+
+// ---------- layer strip
+function buildStrip() {
+  const n = layout ? layout.layers : 42, strip = $("strip");
+  strip.style.gridTemplateColumns = `repeat(${n}, 1fr)`; strip.innerHTML = "";
+  for (let i = 0; i < n; i++) strip.appendChild(document.createElement("div"));
+  paintStrip(-1);
+}
+function paintStrip(cur) {
+  const streamed = new Set(layout ? layout.streamed : []);
+  [...$("strip").children].forEach((d, i) => d.className = (streamed.has(i) ? "" : "res") + (i === cur ? " cur" : ""));
+}
+
+// ---------- charts: plain canvas, one y axis each, recessive grid
+function draw(id, series, opt = {}) {
+  const c = $(id), ctx = c.getContext("2d"), w = c.clientWidth, h = c.height, dpr = window.devicePixelRatio || 1;
+  if (c.width !== Math.round(w * dpr)) c.width = Math.round(w * dpr);
+  c.style.height = h + "px"; ctx.setTransform(c.width / w, 0, 0, c.width / w, 0, 0); ctx.clearRect(0, 0, w, h);
+  const L = 34, R = 6, T = 8, B = 16, x0 = nowT - WINDOW;
+  let ymax = opt.ymax || 0;
+  if (!ymax) { series.forEach(s => (s.data || []).forEach(p => { if (p[0] >= x0 && p[1] > ymax) ymax = p[1]; })); ymax = niceMax(Math.max(ymax * 1.1, opt.floor || 1)); }
+  const X = t => L + (w - L - R) * (t - x0) / WINDOW, Y = v => h - B - (h - B - T) * v / ymax;
+  ctx.font = "11px Arial"; ctx.fillStyle = "#888"; ctx.strokeStyle = "#eee"; ctx.lineWidth = 1;
+  [0, .25, .5, .75, 1].forEach(k => { const y = Y(ymax * k); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(w - R, y); ctx.stroke(); ctx.fillText(fmt(ymax * k), 2, y + 4); });
+  series.forEach(s => {
+    if (s.hline !== undefined) { ctx.setLineDash([5, 4]); ctx.strokeStyle = s.color; ctx.beginPath(); ctx.moveTo(L, Y(s.hline)); ctx.lineTo(w - R, Y(s.hline)); ctx.stroke(); ctx.setLineDash([]); return; }
+    const pts = s.data.filter(p => p[0] >= x0 && p[1] !== null); if (!pts.length) return;
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2; ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1]))); ctx.stroke();
+  });
+}
+const niceMax = v => { const p = Math.pow(10, Math.floor(Math.log10(v))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(m => m >= v); };
+const fmt = v => v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2);
+function redraw() {
+  const cap = total ? gib(total) : null;
+  draw("c-gpu", [...(cap ? [{hline:cap, color:"#111"}] : []), {data:S.all, color:"#111", width:1.5}, {data:S.me, color:"#C2410C", width:2.5}], cap ? {ymax: Math.ceil(cap / 4) * 4} : {});
+  draw("c-ram", [{data:S.ram, color:"#111"}]);
+  draw("c-pcie", [{data:S.pcie, color:"#111"}], {floor: 1});
+  draw("c-tps", [{data:S.tps, color:"#C2410C", width:2.5}]);
+  draw("c-pow", [{data:S.pow, color:"#111"}], {floor: 10});
+}
+setInterval(redraw, 500); window.addEventListener("resize", redraw);
+const keep = () => Object.values(S).forEach(a => { while (a.length && a[0][0] < nowT - WINDOW - 5) a.shift(); });
+const rate = t => toks.filter(x => x > t - 2 && x <= t).length / 2;
+
+// ---------- events
+function onSample(e) {
+  total = e.gpu_total_mib;
+  S.all.push([e.t, gib(e.gpu_used_mib)]); S.me.push([e.t, e.proc_gpu_mib === null ? null : gib(e.proc_gpu_mib)]);
+  S.ram.push([e.t, gib(e.rss_mib)]); S.pcie.push([e.t, e.pcie_rx_gb_s]); S.pow.push([e.t, e.power_w]); S.tps.push([e.t, rate(e.t)]);
+  keep();
+  $("gpu").textContent = `${gib(e.gpu_used_mib).toFixed(1)} / ${gib(total).toFixed(1)} GiB`;
+  $("n-gpu").textContent = e.proc_gpu_mib === null ? "" : `this server ${gib(e.proc_gpu_mib).toFixed(2)} GiB`;
+  $("n-ram").textContent = `${gib(e.rss_mib).toFixed(1)} GiB`;
+  $("n-pcie").textContent = e.pcie_rx_gb_s === null ? "n/a" : `${e.pcie_rx_gb_s.toFixed(1)}`;
+  $("n-pow").textContent = $("pow").textContent = e.power_w === null ? "n/a" : `${e.power_w.toFixed(0)} W`;
+  $("n-tps").textContent = rate(e.t).toFixed(1);
+}
+function onLoaded(e) {
+  layout = e; $("cfg").textContent = e.config + (e.gpu_name ? ` · ${e.gpu_name}` : "");
+  $("striptitle").firstChild.textContent = `${e.layers} decoder layers (${e.streamed.length} streamed, ${e.streamed_gb} GB per pass) · `;
+  buildStrip();
+}
+function onRequest(e) {
+  $("stream").innerHTML = ""; span = null; think = false; inChannel = false; $("err").textContent = "";
+  info = `request <b>#${e.id}</b>${e.image ? " · with a picture" : ""}${e.thinking ? " · thinking on" : ""}`;
+  $("callinfo").innerHTML = info; if (replay) { $("prompt").value = e.prompt; }
+}
+function onPrompt(e) { info += ` · prompt <b>${e.n.toLocaleString()}</b> tokens`; $("callinfo").innerHTML = info; }
+function append(text, cls) {
+  const s = $("stream");
+  if (!span || span.className !== cls) { span = document.createElement("span"); span.className = cls; s.appendChild(span); }
+  span.textContent += text; s.scrollTop = s.scrollHeight;
+}
+const SPECIAL = /^<\|?[a-z_]*\|?>$/;
+function onTok(e) {
+  toks.push(e.t); if (toks.length > 2000) toks.shift();
+  const t = e.text;
+  if (t === "<|channel>") { inChannel = true; return; }                 // Gemma's reasoning: <|channel>thought … <channel|>
+  if (inChannel) { inChannel = false; if (t.trim() === "thought") { think = true; return; } }
+  if (t === "<channel|>") { think = false; append("\n", "ans"); return; }
+  if (!SPECIAL.test(t.trim())) append(t, think ? "think" : "ans");
+  $("callinfo").innerHTML = info + ` · <b>${e.n}</b> tokens made`;
+}
+const cell = v => v === null || v === undefined ? "–" : v;
+function onEnd(e) {
+  $("callinfo").innerHTML = info + ` · <b>${e.tokens}</b> tokens in <b>${e.seconds.toFixed(1)} s</b>` + (e.energy_j !== null ? ` · <b>${e.energy_j} J</b>` : "");
+  const tr = document.createElement("tr");
+  [e.id, e.prompt_tokens, e.tokens, e.ttft_s, e.decode_tok_s, e.seconds, e.gb_copied, e.energy_j, e.j_per_token]
+    .forEach(v => { const td = document.createElement("td"); td.textContent = cell(v); tr.appendChild(td); });
+  $("reqs").prepend(tr); $("send").disabled = replay;
+}
+function onLayer(e) {
+  paintStrip(e.i);
+  $("layerinfo").innerHTML = `<div><span>layer</span><b>${e.i}</b> · token ${e.step}</div>` +
+    `<div><span>CPU RAM → GPU copy</span><b>${e.copy_ms} ms</b></div><div><span>compute, then evicted</span><b>${e.compute_ms} ms</b></div>` +
+    `<div><span>GPU memory allocated</span><b>${gib(e.alloc_mib).toFixed(2)} GiB</b> (resident weights + this layer + KV cache)</div>`;
+}
+function onMode(e) {
+  replay = e.mode === "replay"; if (!replay) return;
+  nowT = e.t; $("mode").textContent = `REPLAY ×${e.speed} · recorded session`;
+  ["prompt", "image", "maxtok", "thinking", "send"].forEach(id => $(id).disabled = true);
+}
+const H = {sample:onSample, loaded:onLoaded, request:onRequest, prompt_tokens:onPrompt, tok:onTok, request_end:onEnd, layer:onLayer,
+           mode:onMode, error: e => { $("err").textContent = e.message; $("send").disabled = false; }};
+new EventSource("events").onmessage = m => { const e = JSON.parse(m.data); if (replay) nowT = Math.max(nowT, e.t); (H[e.e] || (() => {}))(e); };
+setInterval(() => { if (!replay) nowT = Date.now() / 1000; $("tps").textContent = rate(nowT).toFixed(1); }, 500);
+buildStrip();
+
+// ---------- asking
+const readImage = f => new Promise(ok => { if (!f) return ok(null); const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
+$("ask").onsubmit = async ev => {
+  ev.preventDefault(); if (replay) return;
+  $("send").disabled = true; $("err").textContent = "";
+  const body = {prompt: $("prompt").value, image: await readImage($("image").files[0]), max_new_tokens: +$("maxtok").value, thinking: $("thinking").checked};
+  const r = await fetch("ask", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) { $("err").textContent = (await r.json()).error; $("send").disabled = false; }
+};
+</script>
+</body>
+</html>

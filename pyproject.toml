@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "consumer-open-vlm-serving"
+version = "0.1.0"
+description = "Serve and measure an open vision-language model on one consumer GPU: layer streaming from CPU RAM, 4/8-bit quantization, and a live monitor"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.4",
+    "transformers>=5.5",
+    "accelerate>=1.0",
+    "bitsandbytes>=0.45",
+    "huggingface_hub",
+    "nvidia-ml-py",
+    "psutil",
+    "pillow",
+]
+
+[project.optional-dependencies]
+accuracy = ["pyarrow"]
+test = ["pytest"]
+
+[project.scripts]
+vlmserve = "vlmserve.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"vlmserve.monitor" = ["index.html"]
