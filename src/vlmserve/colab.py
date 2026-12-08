@@ -99,7 +99,7 @@ def start(choice, *, port=8565, idle_minutes=10, startup_timeout=1800, embed=Tru
         with log.open("w") as handle:
             _server = process = subprocess.Popen(
                 [sys.executable, "-u", "-m", "vlmserve", "serve", *config["args"],
-                 "--port", str(port), "--max-new-tokens", "256"],
+                 "--port", str(port), "--max-new-tokens", "1024"],
                 stdout=handle, stderr=subprocess.STDOUT,
             )
     try:

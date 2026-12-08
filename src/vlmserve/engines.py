@@ -78,7 +78,7 @@ class Engine(ABC):
         return model
 
     @torch.inference_mode()
-    def chat(self, prompt: str, image=None, max_new_tokens: int = 256, thinking: bool = False, streamer=None):
+    def chat(self, prompt: str, image=None, max_new_tokens: int = 1024, thinking: bool = False, streamer=None):
         """Greedy answer to one user turn. Returns (prompt token count, generated token ids)."""
         content = ([{"type": "image", "image": image}] if image is not None else []) + [{"type": "text", "text": prompt}]
         inputs = self.processor.apply_chat_template([{"role": "user", "content": content}], tokenize=True,

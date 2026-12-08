@@ -131,7 +131,7 @@ def main(argv=None):
 
     p = command("serve", serve, "the monitor page with a prompt box, served on http://HOST:PORT/")
     web(p)
-    p.add_argument("--max-new-tokens", type=int, default=256)
+    p.add_argument("--max-new-tokens", type=int, default=1024)
     p.add_argument("--thinking", action="store_true", help="reasoning on for --prompt requests")
     p.add_argument("--record", type=Path, help="also write every event to this .jsonl file (for replay)")
     p.add_argument("--prompt", action="append", default=[], help="a request to run right after loading (repeatable)")
@@ -139,7 +139,7 @@ def main(argv=None):
     p = command("generate", generate, "answer one prompt in the terminal and print its measurements")
     p.add_argument("text")
     p.add_argument("--image", type=Path)
-    p.add_argument("--max-new-tokens", type=int, default=128)
+    p.add_argument("--max-new-tokens", type=int, default=1024)
     p.add_argument("--thinking", action="store_true")
 
     p = command("bench", bench, "FlexGen-style throughput sweep over batch sizes and output lengths")

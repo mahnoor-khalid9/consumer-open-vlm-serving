@@ -42,7 +42,7 @@ class TokenStreamer(BaseStreamer):
 
 
 class Service:
-    def __init__(self, engine: Engine, bus: EventBus, telemetry: GpuTelemetry, max_new_tokens: int = 256):
+    def __init__(self, engine: Engine, bus: EventBus, telemetry: GpuTelemetry, max_new_tokens: int = 1024):
         self.engine, self.bus, self.telemetry, self.max_new_tokens = engine, bus, telemetry, max_new_tokens
         self.lock, self.requests = threading.Lock(), 0
         engine.stats.observer = self._on_layer

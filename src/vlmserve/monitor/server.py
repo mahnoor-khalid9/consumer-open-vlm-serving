@@ -171,7 +171,7 @@ class MonitorServer:
                     if not prompt:
                         raise ValueError("empty prompt")
                     image = server._image(body.get("image"))
-                    tokens = max(1, min(int(body.get("max_new_tokens", 256)), 4096))
+                    tokens = max(1, min(int(body.get("max_new_tokens", 1024)), 4096))
                 except (ValueError, KeyError, TypeError) as error:
                     return self._reply(400, json.dumps({"error": str(error)}).encode())
                 threading.Thread(target=server.ask, args=(prompt, image, tokens, bool(body.get("thinking"))),
