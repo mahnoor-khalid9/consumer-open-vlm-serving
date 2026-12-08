@@ -123,8 +123,11 @@ through the real HTTP/event-stream interface, and checks the installed package.
 These checks require no GPU and do not establish live inference performance.
 
 The [Colab notebook](https://colab.research.google.com/github/mahnoor-khalid9/consumer-open-vlm-serving/blob/main/notebooks/colab.ipynb)
-contains separate launch cells for four-bit inference, 21 streamed layers, and
-42 streamed layers, plus a helper that stops the old process before switching.
+has three steps: setup, choose configuration **1/2/3**, and stop. The choices
+are four-bit inference, 21 streamed layers, and 42 streamed layers. Switching
+terminates the previous process. The demo also releases its model allocations
+after ten idle minutes or normal notebook-kernel exit; an active answer is allowed
+to finish. Closing a browser tab alone does not immediately stop a Colab kernel.
 Both 16-bit streaming modes need sufficient host RAM to load the whole checkpoint
 before placement; steady-state RAM is not the peak loading requirement.
 

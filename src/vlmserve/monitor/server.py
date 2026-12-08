@@ -28,10 +28,14 @@ class Hub:
         self.fixed, self.samples, self.finished, self.current, self.layer = {}, deque(maxlen=900), deque(maxlen=50), [], None
         self.changed = threading.Condition(self.lock)
         self.cursor, self.pending = 0, deque(maxlen=12000)
+        self.last_request_activity, self.busy = time.monotonic(), False
 
     def __call__(self, event: dict):
         with self.lock:
             kind = event["e"]
+            if kind in ("loaded", "request", "tok", "request_end", "error"):
+                self.last_request_activity = time.monotonic()
+                self.busy = kind in ("request", "tok")
             if kind in ("loaded", "mode"):
                 self.fixed[kind] = event
             elif kind == "sample":
@@ -53,6 +57,11 @@ class Hub:
     def _history(self):
         history = [*self.fixed.values(), *self.samples, *self.finished, *self.current] + ([self.layer] if self.layer else [])
         return sorted(history, key=lambda e: e["t"])
+
+    def health(self):
+        with self.lock:
+            return {"ready": True, "busy": self.busy,
+                    "idle_seconds": time.monotonic() - self.last_request_activity}
 
     def poll(self, after=None, timeout=1.0):
         """Return immediately on an update, using finite responses for buffering proxies.
@@ -122,7 +131,7 @@ class MonitorServer:
             def do_GET(self):
                 url = urlsplit(self.path)
                 if url.path == "/health":
-                    return self._reply(200, b'{"ready": true}')
+                    return self._reply(200, json.dumps(server.hub.health()).encode())
                 if url.path == "/updates":
                     try:
                         value = parse_qs(url.query).get("after", [None])[0]
