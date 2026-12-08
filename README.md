@@ -1,5 +1,11 @@
 # Consumer Open VLM Serving
 
+**Run it in your browser:** click the button below to open the notebook in Google
+Colab. It installs the package on a free cloud GPU, lets you pick one of five memory
+configurations (4-bit on the GPU, 16-bit on the GPU, 21 or 42 layers streamed from
+CPU RAM, or 42 layers streamed from disk), and opens the live dashboard. You need
+only a Google account; no Hugging Face login is required.
+
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mahnoor-khalid9/consumer-open-vlm-serving/blob/main/notebooks/colab.ipynb)
 
 Serve Gemma 4 E4B locally and observe how weight placement changes GPU memory,
